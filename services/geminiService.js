@@ -36,31 +36,37 @@ async function generateAIContent(prompt, systemInstruction = "") {
 
   // Fallback to Groq if configured
   if (process.env.GROQ_API_KEY) {
-    try {
-      const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [
-            ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
-            { role: "user", content: prompt },
-          ],
-          temperature: 0.4,
-          max_tokens: 1200,
-        }),
-      });
+    const groqModels = ["qwen/qwen3.6-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "groq/compound"];
+    for (const model of groqModels) {
+      try {
+        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
+              { role: "user", content: prompt },
+            ],
+            temperature: 0.4,
+            max_tokens: 1200,
+          }),
+        });
 
-      if (groqRes.ok) {
-        const data = await groqRes.json();
-        const reply = data?.choices?.[0]?.message?.content;
-        if (reply) return reply;
+        if (groqRes.ok) {
+          const data = await groqRes.json();
+          let reply = data?.choices?.[0]?.message?.content;
+          if (reply) {
+            reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+            if (reply) return reply;
+          }
+        }
+      } catch (groqErr) {
+        console.warn(`Groq fallback model ${model} error:`, groqErr.message);
       }
-    } catch (groqErr) {
-      console.error("Groq fallback error:", groqErr.message);
     }
   }
 
