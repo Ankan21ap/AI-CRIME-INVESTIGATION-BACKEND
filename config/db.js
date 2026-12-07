@@ -1,5 +1,9 @@
+const dns = require("dns");
 const mongoose = require("mongoose");
 const { seedAuthorizer } = require("../controllers/user");
+
+// Use public DNS servers so mongodb+srv:// SRV lookups succeed even if local DNS refuses SRV queries
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const connectdb = async () => {
   try {

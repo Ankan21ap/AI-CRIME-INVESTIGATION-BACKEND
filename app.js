@@ -9,7 +9,7 @@ const cunnectdb = require("./config/db");
 const userRoutes = require("./routes/user");
 const firRoutes = require("./routes/fir");
 const aiRoutes = require("./routes/ai");
-const chartRoutes =require("./routes/chatroutes");
+const chartRoutes = require("./routes/chatroutes");
 const reportRoutes = require("./routes/report");
 
 // dotenv.config();
@@ -47,7 +47,7 @@ app.use("/users", userRoutes);
 // app.use("/firs", firRoutes);
 app.use("/api/fir", firRoutes);
 app.use("/ai", aiRoutes);
-app.use("/chat",chartRoutes);
+app.use("/chat", chartRoutes);
 app.use("/api/report", reportRoutes);
 
 // Global error handler to catch middleware errors (e.g. multer/cloudinary)

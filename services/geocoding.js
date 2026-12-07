@@ -5,7 +5,24 @@ async function getCoordinates(location) {
     return { latitude: 22.5726, longitude: 88.3639 };
   }
 
-  // 1. Try Google Maps Geocoding if API key exists
+  // 1. Try MapTiler Geocoding if API key exists
+  const mapTilerKey = process.env.MAPTILER_API_KEY?.trim();
+  if (mapTilerKey) {
+    try {
+      const url = `https://api.maptiler.com/geocoding/${encodeURIComponent(
+        location
+      )}.json?key=${mapTilerKey}&limit=1`;
+      const response = await axios.get(url);
+      if (response.data?.features?.length > 0) {
+        const [lng, lat] = response.data.features[0].center;
+        return { latitude: lat, longitude: lng };
+      }
+    } catch (err) {
+      console.warn("MapTiler Geocoding failed, trying fallback:", err.message);
+    }
+  }
+
+  // 2. Try Google Maps Geocoding if API key exists
   const googleApiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (googleApiKey && !googleApiKey.startsWith("AQ.")) { // Check if valid Google Maps key (Gemini keys usually start with AQ)
     try {
